@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Family albums · Merry Stash</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 0 6%;
+      max-width: 1190px;
+      background: #f8f6ef;
+      color: #292820;
+      font: 16px/1.5 system-ui;
+    }
+    header {
+      border-bottom: 1px solid #cbc7b9;
+      padding: 24px 0;
+      font: 30px Georgia;
+      letter-spacing: -1px;
+    }
+    span {
+      color: #a52c24;
+    }
+    main {
+      display: flex;
+      gap: 10%;
+      align-items: center;
+      justify-content: center;
+      padding: 10% 0;
+    }
+    figure {
+      position: relative;
+      margin: 0;
+      background: white;
+      padding: 14px;
+      width: 39%;
+      transform: rotate(-5deg);
+      box-shadow: 0 10px 28px #46370d22;
+    }
+    figure:before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 31%;
+      width: 38%;
+      height: 36px;
+      transform: rotate(3deg);
+      background:
+        repeating-linear-gradient(90deg, #a1272055 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(#a1272055 0 6px, #ffefdc99 6px 12px);
+    }
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: 79% center;
+    }
+    figcaption {
+      text-align: center;
+      font: italic 24px Georgia;
+      padding: 20px 0 8px;
+    }
+    section {
+      max-width: 390px;
+    }
+    h1 {
+      font: clamp(46px, 6vw, 78px)/1 Georgia;
+      letter-spacing: -0.05em;
+      margin: 0;
+    }
+    p {
+      color: #615e54;
+      margin: 22px 0;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    a {
+      color: #fff;
+      background: #a52c24;
+      border-radius: 6px;
+      padding: 14px;
+      text-decoration: none;
+      text-align: center;
+      font-weight: 600;
+    }
+    a:hover {
+      background: #80211c;
+    }
+    @media (max-width: 760px) {
+      main {
+        flex-direction: column;
+        gap: 32px;
+        text-align: center;
+      }
+      header {
+        padding: 15px 0;
+        font-size: 25px;
+      }
+      figure {
+        width: min(60%, 220px);
+        padding: 9px;
+      }
+      figcaption {
+        font-size: 18px;
+        padding: 10px 0 3px;
+      }
+      figure:before {
+        height: 22px;
+        top: -9px;
+      }
+    }
+  </style>
+  <header><span>✳</span> Merry Stash</header>
+  <main>
+    <figure>
+      <img src="./cover.jpg" alt="Christmas stockings beside a tree" />
+      <figcaption>Christmas morning</figcaption>
+    </figure>
+    <section>
+      <h1>
+        Family gift<br /><span><i>albums</i></span>
+      </h1>
+      <p>
+        Choose a name to see gifts or add a photo. Sign in with the email that
+        received your invitation.
+      </p>
+      <nav aria-label="Choose an album">
+        <a
+          href="https://merry-stash-pine74.jauntytrout2048.chatgpt.site/?album=Aaron"
+          >Aaron</a
+        >
+        <a
+          href="https://merry-stash-pine74.jauntytrout2048.chatgpt.site/?album=David"
+          >David</a
+        >
+        <a
+          href="https://merry-stash-pine74.jauntytrout2048.chatgpt.site/?album=Lei"
+          >Lei</a
+        >
+        <a
+          href="https://merry-stash-pine74.jauntytrout2048.chatgpt.site/?album=Audrey"
+          >Audrey</a
+        >
+      </nav>
+    </section>
+  </main>
+</html>

@@ -435,7 +435,8 @@
       year.add(new Option("Christmas " + y, y));
     const family = ["Me", "Dad", "Mom", "Sister"];
     const names = { Me: "Aaron", Dad: "David", Mom: "Lei", Sister: "Audrey" };
-    let active = "Me";
+    const requestedAlbum = new URLSearchParams(location.search).get("album");
+    let active = family.find(key => names[key] === requestedAlbum) || "Me";
     for (const person of family) {
       recipient.add(new Option(names[person], person));
       const button = document.createElement("button");
