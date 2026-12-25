@@ -1,6 +1,6 @@
 # Merry Stash
 
-A private Christmas album for gifts received. Choose Me, Dad, Mom, or Sister. Take or choose a photo, add the giver, then track thank-yous by year.
+A private Christmas album for gifts received. Choose Aaron, David, Lei, or Audrey. Take or choose a photo, add the giver, then track thank-yous by year.
 
 ## Build
 
