@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Merry Stash • My Christmas gifts</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f6ef;
+      color: #292820;
+      font:
+        16px Arial,
+        sans-serif;
+    }
+    main {
+      width: min(1100px, 90%);
+      margin: auto;
+    }
+    header,
+    section,
+    .heading,
+    .line,
+    .actions,
+    button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    section,
+    .heading {
+      justify-content: space-between;
+    }
+    header {
+      height: 94px;
+      border-bottom: 1px solid #cbc7b9;
+    }
+    b,
+    h1,
+    h2,
+    figcaption {
+      font-family: Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.045em;
+    }
+    b {
+      font-size: 30px;
+    }
+    svg {
+      width: 21px;
+      height: 21px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #c8c4b8;
+      border-radius: 6px;
+      padding: 13px 16px;
+      background: transparent;
+    }
+    button,
+    select {
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button {
+      justify-content: center;
+      font-weight: 600;
+    }
+    button:hover {
+      background: #eae6dc;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    .red {
+      background: #a52c24;
+      color: white;
+      border: 1px solid #a52c24;
+    }
+    .red:hover {
+      background: #83201b;
+    }
+    header select {
+      border: none;
+      padding-right: 0;
+    }
+    .heading {
+      margin: 38px 0 24px;
+    }
+    h1 {
+      font-size: clamp(31px, 4vw, 52px);
+      margin: 0;
+    }
+    sup {
+      font: 15px monospace;
+      color: #a52c24;
+    }
+    section {
+      margin: 0 0 25px;
+    }
+    #query {
+      width: min(60%, 300px);
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 32px 22px;
+      padding-bottom: 55px;
+    }
+    .empty,
+    .blank {
+      grid-column: 1/-1;
+    }
+    .empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10%;
+      padding: 48px 0 75px;
+      border-bottom: 1px solid #cbc7b9;
+    }
+    figure {
+      position: relative;
+      background: white;
+      margin: 0;
+      padding: 15px 15px 0;
+      width: 36%;
+      transform: rotate(-6deg);
+      box-shadow:
+        0 12px 25px #46370d1c,
+        0 2px 4px #46370d26;
+    }
+    figure:before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 31%;
+      width: 38%;
+      height: 36px;
+      transform: rotate(3deg);
+      background:
+        repeating-linear-gradient(90deg, #a1272055 0 6px, transparent 6px 12px),
+        repeating-linear-gradient(#a1272055 0 6px, #ffefdc99 6px 12px);
+      opacity: 0.92;
+    }
+    figure img,
+    .card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: 79% center;
+    }
+    figcaption {
+      text-align: center;
+      font-size: clamp(21px, 2vw, 30px);
+      font-style: italic;
+      padding: 18px 0 22px;
+    }
+    h2 {
+      font-size: clamp(48px, 6.5vw, 86px);
+      line-height: 0.97;
+      margin: 0;
+    }
+    i,
+    #remove {
+      color: #a52c24;
+    }
+    p {
+      max-width: 355px;
+      line-height: 1.6;
+      color: #615e54;
+      margin: 22px 0 27px;
+    }
+    .card {
+      display: block;
+      text-align: left;
+      border: none;
+      padding: 0;
+      overflow-wrap: anywhere;
+    }
+    .card img {
+      object-position: center;
+      border-radius: 4px;
+    }
+    .card strong {
+      display: block;
+      font: 24px Georgia;
+      margin: 12px 0 5px;
+    }
+    .card span {
+      color: #605e54;
+      font-weight: 400;
+    }
+    dialog {
+      border: none;
+      border-radius: 10px;
+      padding: 24px;
+      background: #f8f6ef;
+      color: inherit;
+      width: min(420px, 94vw);
+    }
+    dialog h2 {
+      font-size: 34px;
+      flex: 1;
+    }
+    dialog::backdrop {
+      background: #211d17aa;
+    }
+    form {
+      display: grid;
+      gap: 15px;
+    }
+    input:not([type="checkbox"], [type="search"]) {
+      width: 100%;
+      margin-top: 5px;
+    }
+    #preview {
+      width: 100%;
+      height: 185px;
+      object-fit: contain;
+      background: #eeeade;
+    }
+    form > .line:nth-of-type(2) > button {
+      flex: 1;
+    }
+    [hidden],
+    #msg:empty {
+      display: none !important;
+    }
+    @media (max-width: 760px) {
+      header {
+        height: 72px;
+      }
+      b {
+        font-size: 23px;
+      }
+      .line {
+        gap: 6px;
+      }
+      header select {
+        font-size: 14px;
+        padding-left: 0;
+      }
+      .heading {
+        margin: 22px 0;
+      }
+      .empty {
+        flex-direction: column;
+        gap: 36px;
+        text-align: center;
+        padding: 20px 0 38px;
+      }
+      figure {
+        width: min(58%, 235px);
+        padding: 9px 9px 0;
+      }
+      figure:before {
+        height: 23px;
+        top: -10px;
+      }
+      figcaption {
+        padding: 9px 0 13px;
+        font-size: 19px;
+      }
+      h2 {
+        font-size: 46px;
+      }
+      p {
+        margin: 14px auto 20px;
+        font-size: 15px;
+      }
+      .actions {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      button,
+      select,
+      input {
+        padding: 12px 10px;
+      }
+      #grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 13px;
+      }
+      .card strong {
+        font-size: 19px;
+      }
+      #add {
+        white-space: nowrap;
+      }
+    }
+    nav {
+      display: flex;
+      border-bottom: 1px solid #cbc7b9;
+      margin-bottom: 24px;
+      gap: 24px;
+    }
+    nav button {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 12px 14px;
+      color: #625e55;
+    }
+    nav button[aria-pressed="true"] {
+      color: #a52c24;
+      border-color: currentColor;
+    }
+    #recipient {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+    }
+    @media (max-width: 600px) {
+      nav {
+        gap: 0;
+      }
+      nav button {
+        flex: 1;
+        padding-inline: 4px;
+      }
+    }
+  </style>
+  <svg
+    style="position: absolute; width: 0; height: 0"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <g
+        id="gift"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M2 8H22V12H2ZM4 12V22H20V12M12 8V22M12 8C-3 8 8-6 12 8C16-6 27 8 12 8Z"
+        />
+      </g>
+      <g id="cam" stroke="currentColor" stroke-width="1.9" fill="none">
+        <path
+          d="M3 6H7L9 3H15L17 6H21Q23 6 23 9V18Q23 21 20 21H4Q1 21 1 18V9Q1 6 3 6Z"
+        />
+        <circle cx="12" cy="13" r="4" />
+      </g>
+    </defs>
+  </svg>
+  <main>
+    <header>
+      <div class="line">
+        <svg
+          viewBox="0 0 64 52"
+          style="width: 46px; height: 42px; color: #ae3027"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path
+            d="M32 22C15 -10 -12 9 14 21Q25 25 32 22C45 -10 76 11 49 21Q41 24 32 22C18 18 24 46 4 43M32 22C45 22 39 47 57 47M31 23Q18 11 12 14M33 23Q47 11 53 14"
+          /></svg
+        ><b>Merry Stash</b>
+      </div>
+      <select id="year" aria-label="Christmas year"></select>
+    </header>
+    <div class="heading">
+      <h1>Gifts received <sup id="count"></sup></h1>
+      <button id="add" class="red" onclick="openGift()">＋ Add gift</button>
+    </div>
+    <nav id="people" aria-label="Gift recipient"></nav>
+    <section>
+      <select id="filter" aria-label="Filter gifts">
+        <option>All gifts</option>
+        <option>To thank</option>
+        <option>Thanked</option></select
+      ><input
+        type="search"
+        id="query"
+        placeholder="Search gifts or names"
+        aria-label="Search gifts or names"
+      />
+    </section>
+    <div id="grid" aria-live="polite">Loading gifts…</div>
+  </main>
+  <dialog id="modal">
+    <form id="editor">
+      <div class="line">
+        <h2 id="title">Add gift</h2>
+        <button type="button" onclick="modal.close()" aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <img hidden id="preview" alt="Gift preview" />
+      <div class="line">
+        <button type="button" onclick="camera.click()">Take photo</button
+        ><button type="button" onclick="upload.click()">Upload photo</button>
+      </div>
+      <input
+        hidden
+        type="file"
+        accept="image/*"
+        capture="environment"
+        id="camera"
+      /><input hidden type="file" accept="image/*" id="upload" />
+      <label
+        >Gift name<input id="what" maxlength="65" placeholder="Cozy slippers"
+      /></label>
+      <label
+        >From<input id="who" maxlength="55" placeholder="Who gave it to you?"
+      /></label>
+      <label>Received by<select id="recipient"></select></label>
+      <label><input type="checkbox" id="thanks" /> Thank-you sent</label>
+      <div id="msg" role="alert"></div>
+      <button class="red" id="save">Save gift</button
+      ><button type="button" id="remove">Delete gift</button>
+    </form>
+  </dialog>
+  <script>
+    let rows = [],
+      editing,
+      picture,
+      seq = 0;
+    const year = document.querySelector("#year"),
+      filter = document.querySelector("#filter"),
+      removeBtn = document.querySelector("#remove");
+    for (let y = new Date().getFullYear(); y >= 2000; y--)
+      year.add(new Option("Christmas " + y, y));
+    const family = ["Me", "Dad", "Mom", "Sister"];
+    let active = "Me";
+    for (const person of family) {
+      recipient.add(new Option(person, person));
+      const button = document.createElement("button");
+      button.textContent = person;
+      button.onclick = () => {
+        active = person;
+        year.onchange();
+      };
+      people.append(button);
+    }
+    function render() {
+      for (const button of people.children)
+        button.setAttribute(
+          "aria-pressed",
+          String(button.textContent === active),
+        );
+
+      let album = rows.filter(
+        (g) => g.year === year.value && (g.recipient || "Me") === active,
+      );
+      let list = album.filter(
+        (g) =>
+          (!filter.selectedIndex ||
+            g.thanks === (filter.selectedIndex === 2)) &&
+          [g.what, g.who]
+            .join(" ")
+            .toLowerCase()
+            .includes(query.value.trim().toLowerCase()),
+      );
+      count.textContent = album.length || "";
+      document.querySelector("section").hidden = add.hidden = false;
+      grid.replaceChildren();
+      if (!album.length) {
+        document.querySelector("section").hidden = add.hidden = true;
+        grid.innerHTML = `<div class="empty"><figure><img src="/album.jpg" alt="A Christmas tree beside hanging stockings"><figcaption>Christmas ${year.value}</figcaption></figure>
+<div><h2>What did ${active === "Me" ? "you" : active}<br><i>unwrap?</i></h2><p>Add a photo of ${active === "Me" ? "your" : active + "’s"} first gift and note who it came from.</p>
+<div class=actions><button class=red onclick="openGift();camera.click()"><svg viewBox="0 0 24 24"><use href="#cam"/></svg>Take photo</button><button onclick="openGift();upload.click()">Upload photo</button></div></div></div>`;
+        return;
+      }
+      if (!list.length) {
+        grid.innerHTML =
+          '<div class=blank>No matching gifts. <button onclick="filter.selectedIndex=0;query.value=String();render()">Clear filters</button></div>';
+        return;
+      }
+      for (let g of list) {
+        let btn = document.createElement("button");
+        btn.className = "card";
+        btn.innerHTML =
+          '<img loading=lazy alt=""><strong></strong><span></span>';
+        btn.firstChild.src = "/" + g.id;
+        btn.children[1].textContent = g.what;
+        btn.lastChild.textContent =
+          (g.who ? "From " + g.who : "") + (g.thanks ? " ✓ Thanked" : "");
+        btn.onclick = () => openGift(g);
+        grid.append(btn);
+      }
+    }
+    async function refresh() {
+      try {
+        let res = await fetch("/list");
+        rows = (await res.json()).sort((a, b) => b.time - a.time);
+        render();
+      } catch {
+        grid.innerHTML =
+          '<button onclick="refresh()">Couldn’t load gifts. Retry</button>';
+      }
+    }
+    query.oninput = filter.onchange = render;
+    year.onchange = () => {
+      filter.selectedIndex = 0;
+      query.value = "";
+      render();
+    };
+    refresh();
+    document.onvisibilitychange = () => {
+      if (!document.hidden && !modal.open) refresh();
+    };
+    function openGift(g) {
+      seq++;
+      editor.reset();
+      editing = g;
+      recipient.value = g?.recipient || active;
+      picture = null;
+      msg.textContent = "";
+      save.disabled = false;
+      removeBtn.disabled = false;
+      document.querySelector("#title").textContent = g
+        ? "Edit gift"
+        : "Add gift";
+      preview.hidden = removeBtn.hidden = !g;
+      if (g) {
+        preview.src = "/" + g.id;
+        what.value = g.what;
+        who.value = g.who;
+        thanks.checked = g.thanks;
+      }
+      modal.showModal();
+    }
+    camera.onchange = upload.onchange = async (e) => {
+      let file = e.target.files[0];
+      if (!file) return;
+      let token = ++seq,
+        url = URL.createObjectURL(file);
+      save.disabled = true;
+      msg.textContent = "Preparing photo…";
+      try {
+        let im = new Image();
+        im.src = url;
+        await im.decode();
+        let c = document.createElement("canvas"),
+          s = Math.min(1, 1440 / Math.max(im.width, im.height));
+        c.width = im.width * s;
+        c.height = im.height * s;
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        let blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.86));
+        if (token !== seq) return;
+        if (preview.src.startsWith("blob:")) URL.revokeObjectURL(preview.src);
+        preview.src = URL.createObjectURL(blob);
+        picture = blob;
+        preview.hidden = false;
+        msg.textContent = "";
+      } catch {
+        if (token === seq) msg.textContent = "Try a JPEG or PNG photo.";
+      } finally {
+        URL.revokeObjectURL(url);
+        if (token === seq) save.disabled = false;
+      }
+    };
+    async function submitGift(del) {
+      if (!del && !editing && !picture) {
+        msg.textContent = "Take or upload a photo first.";
+        return;
+      }
+      let f = new FormData(),
+        id = editing?.id || "g" + crypto.randomUUID();
+      f.set(
+        "info",
+        JSON.stringify({
+          year: year.value,
+          recipient: recipient.value,
+          what: what.value.trim() || "Christmas gift",
+          who: who.value.trim(),
+          thanks: thanks.checked,
+          time: editing?.time || Date.now(),
+        }),
+      );
+      if (picture) f.set("pic", picture);
+      save.disabled = removeBtn.disabled = true;
+      msg.textContent = del ? "Deleting…" : "Saving…";
+      try {
+        let res = await fetch("/" + id, {
+          method: del ? "DELETE" : "PUT",
+          headers: { "x-gift": "1" },
+          body: del ? undefined : f,
+        });
+        if (!res.ok || (await res.json()) !== true) throw Error();
+        if (!del) active = recipient.value;
+        modal.close();
+        query.value = "";
+        filter.selectedIndex = 0;
+        await refresh();
+      } catch {
+        msg.textContent = "Couldn’t save changes. Please retry.";
+      } finally {
+        save.disabled = removeBtn.disabled = false;
+      }
+    }
+    editor.onsubmit = (e) => {
+      e.preventDefault();
+      submitGift(false);
+    };
+    removeBtn.onclick = () => {
+      if (confirm("Delete this gift and its photo?")) submitGift(true);
+    };
+  </script>
+</html>
