@@ -434,11 +434,13 @@
     for (let y = new Date().getFullYear(); y >= 2000; y--)
       year.add(new Option("Christmas " + y, y));
     const family = ["Me", "Dad", "Mom", "Sister"];
+    const names = { Me: "Me", Dad: "Dad", Mom: "Mom", Sister: "Sister" };
     let active = "Me";
     for (const person of family) {
-      recipient.add(new Option(person, person));
+      recipient.add(new Option(names[person], person));
       const button = document.createElement("button");
-      button.textContent = person;
+      button.textContent = names[person];
+      button.dataset.person = person;
       button.onclick = () => {
         active = person;
         year.onchange();
@@ -449,7 +451,7 @@
       for (const button of people.children)
         button.setAttribute(
           "aria-pressed",
-          String(button.textContent === active),
+          String(button.dataset.person === active),
         );
 
       let album = rows.filter(
@@ -470,7 +472,7 @@
       if (!album.length) {
         document.querySelector("section").hidden = add.hidden = true;
         grid.innerHTML = `<div class="empty"><figure><img src="/album.jpg" alt="A Christmas tree beside hanging stockings"><figcaption>Christmas ${year.value}</figcaption></figure>
-<div><h2>What did ${active === "Me" ? "you" : active}<br><i>unwrap?</i></h2><p>Add a photo of ${active === "Me" ? "your" : active + "’s"} first gift and note who it came from.</p>
+<div><h2>What did ${names[active] === "Me" ? "you" : names[active]}<br><i>unwrap?</i></h2><p>Add a photo of ${names[active] === "Me" ? "your" : names[active] + "’s"} first gift and note who it came from.</p>
 <div class=actions><button class=red onclick="openGift();camera.click()"><svg viewBox="0 0 24 24"><use href="#cam"/></svg>Take photo</button><button onclick="openGift();upload.click()">Upload photo</button></div></div></div>`;
         return;
       }
