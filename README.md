@@ -1,15 +1,7 @@
 # Merry Stash
 
-A private Christmas album for gifts received. Choose Aaron, David, Lei, or Audrey. Take or choose a photo, add the giver, then track thank-yous by year.
+[Open the public albums](https://000aar0n.github.io/merry-stash/). Anyone can view gifts and upload a photo without signing in. Only share photos and details intended for public viewing. New gifts can be edited or deleted using the original browser while its local storage is intact. Earlier gifts are read-only.
 
-## Build
+GitHub Pages serves docs/index.html from main. Copy index.html to docs/index.html after interface changes. The public Worker handles photos and metadata in the BUCKET R2 binding. Never commit uploaded photos or edit tokens.
 
-Use Node.js 24. Run `node build.mjs` to bundle the HTML and cover into `dist/server/index.js`. Run `node --test album.test.mjs` after building.
-
-The Worker needs a private R2 binding named BUCKET. Keep owner-only authentication in front of every route. The Worker relies on the hosting platform for access control. Do not expose the Worker directly to the public.
-
-Photos and gift details live in R2, outside Git. The [decorative cover photograph](https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=800&q=85) comes from Unsplash.
-
-## GitHub Pages
-
-Publish main from /docs. The public picker links to the private album. All photos and uploads stay on the authenticated Worker.
+Use Node.js 24. Run `node build.mjs` and `node --test album.test.mjs` before deploying the Worker. The [cover photograph](https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=800&q=85) comes from Unsplash.

@@ -372,7 +372,7 @@
       <select id="year" aria-label="Christmas year"></select>
     </header>
     <div class="heading">
-      <h1>Gifts received <sup id="count"></sup></h1>
+      <h1>Public gifts <sup id="count"></sup></h1>
       <button id="add" class="red" onclick="openGift()">＋ Add gift</button>
     </div>
     <nav id="people" aria-label="Gift recipient"></nav>
@@ -398,6 +398,10 @@
           ✕
         </button>
       </div>
+      <div id="notice">
+        Public album · Anyone can see your photo and gift details. Leave out
+        personal information.
+      </div>
       <img hidden id="preview" alt="Gift preview" />
       <div class="line">
         <button type="button" onclick="camera.click()">Take photo</button
@@ -419,11 +423,23 @@
       <label>Received by<select id="recipient"></select></label>
       <label><input type="checkbox" id="thanks" /> Thank-you sent</label>
       <div id="msg" role="alert"></div>
-      <button class="red" id="save">Save gift</button
+      <button class="red" id="save">Publish gift</button
       ><button type="button" id="remove">Delete gift</button>
     </form>
   </dialog>
   <script>
+    const api =
+      location.hostname === "000aar0n.github.io"
+        ? "https://merry-stash-pine74.jauntytrout2048.chatgpt.site"
+        : "";
+    function ownerKey(id) {
+      try {
+        return localStorage.getItem("merry:" + id);
+      } catch {
+        return null;
+      }
+    }
+
     let rows = [],
       editing,
       picture,
@@ -436,7 +452,7 @@
     const family = ["Me", "Dad", "Mom", "Sister"];
     const names = { Me: "Aaron", Dad: "David", Mom: "Lei", Sister: "Audrey" };
     const requestedAlbum = new URLSearchParams(location.search).get("album");
-    let active = family.find(key => names[key] === requestedAlbum) || "Me";
+    let active = family.find((key) => names[key] === requestedAlbum) || "Me";
     for (const person of family) {
       recipient.add(new Option(names[person], person));
       const button = document.createElement("button");
@@ -472,7 +488,7 @@
       grid.replaceChildren();
       if (!album.length) {
         document.querySelector("section").hidden = add.hidden = true;
-        grid.innerHTML = `<div class="empty"><figure><img src="/album.jpg" alt="A Christmas tree beside hanging stockings"><figcaption>Christmas ${year.value}</figcaption></figure>
+        grid.innerHTML = `<div class="empty"><figure><img src="${api}/album.jpg" alt="A Christmas tree beside hanging stockings"><figcaption>Christmas ${year.value}</figcaption></figure>
 <div><h2>What did ${names[active] === "Me" ? "you" : names[active]}<br><i>unwrap?</i></h2><p>Add a photo of ${names[active] === "Me" ? "your" : names[active] + "’s"} first gift and note who it came from.</p>
 <div class=actions><button class=red onclick="openGift();camera.click()"><svg viewBox="0 0 24 24"><use href="#cam"/></svg>Take photo</button><button onclick="openGift();upload.click()">Upload photo</button></div></div></div>`;
         return;
@@ -487,7 +503,7 @@
         btn.className = "card";
         btn.innerHTML =
           '<img loading=lazy alt=""><strong></strong><span></span>';
-        btn.firstChild.src = "/" + g.id;
+        btn.firstChild.src = api + "/" + g.id;
         btn.children[1].textContent = g.what;
         btn.lastChild.textContent =
           (g.who ? "From " + g.who : "") + (g.thanks ? " ✓ Thanked" : "");
@@ -497,7 +513,7 @@
     }
     async function refresh() {
       try {
-        let res = await fetch("/list");
+        let res = await fetch(api + "/list");
         rows = (await res.json()).sort((a, b) => b.time - a.time);
         render();
       } catch {
@@ -529,11 +545,24 @@
         : "Add gift";
       preview.hidden = removeBtn.hidden = !g;
       if (g) {
-        preview.src = "/" + g.id;
+        preview.src = api + "/" + g.id;
         what.value = g.what;
         who.value = g.who;
         thanks.checked = g.thanks;
       }
+      const readonly = !!g && !ownerKey(g.id);
+      for (const field of editor.querySelectorAll(
+        "label,.line:nth-of-type(3),#save",
+      ))
+        field.hidden = readonly;
+      preview.nextElementSibling.hidden = readonly;
+      removeBtn.hidden = !g || readonly;
+      if (readonly) {
+        document.querySelector("#title").textContent = g.what;
+        notice.textContent = g.who ? "From " + g.who : "Public gift";
+      } else
+        notice.textContent =
+          "Public album · Anyone can see your photo and gift details. Leave out personal information.";
       modal.showModal();
     }
     camera.onchange = upload.onchange = async (e) => {
@@ -588,12 +617,21 @@
       save.disabled = removeBtn.disabled = true;
       msg.textContent = del ? "Deleting…" : "Saving…";
       try {
-        let res = await fetch("/" + id, {
-          method: del ? "DELETE" : "PUT",
-          headers: { "x-gift": "1" },
-          body: del ? undefined : f,
+        let token = ownerKey(id);
+        if (!editing) {
+          token = crypto.randomUUID();
+          localStorage.setItem("merry:" + id, token);
+        }
+        if (!token) throw Error();
+        f.set("token", token);
+        f.set("action", del ? "delete" : "save");
+        let res = await fetch(api + "/" + id, {
+          method: "POST",
+
+          body: f,
         });
         if (!res.ok || (await res.json()) !== true) throw Error();
+        if (del) localStorage.removeItem("merry:" + id);
         if (!del) active = recipient.value;
         modal.close();
         query.value = "";

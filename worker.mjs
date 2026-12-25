@@ -3,7 +3,11 @@ export default {
     const p = new URL(req.url).pathname,
       m = req.method,
       k = p.slice(1),
-      headers = { "Cache-Control": "no-store" };
+      headers = {
+        "Cache-Control": "no-store",
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
+      };
     if (p === "/album.jpg")
       return new Response(
         Uint8Array.from(atob(COVER), (c) => c.charCodeAt(0)),
@@ -43,20 +47,69 @@ export default {
           })
         : new Response("", { status: 404 });
     }
-    if (req.headers.get("x-gift") !== "1")
-      return new Response("", { status: 403 });
-    if (m === "DELETE") await b.delete(k);
-    else if (m === "PUT") {
-      let f = await req.formData(),
-        info = f.get("info"),
-        pic = f.get("pic");
-      if (!info || info.length > 1500) return new Response("", { status: 400 });
-      JSON.parse(info);
-      if (!pic) pic = await (await b.get(k))?.arrayBuffer();
-      if (!pic || (pic.size ?? pic.byteLength) > 5000000)
-        return new Response("", { status: 400 });
-      await b.put(k, pic, { customMetadata: { info } });
-    } else return new Response("", { status: 405 });
-    return Response.json(true);
+    const fail = (status) => new Response("", { status, headers });
+    if (m !== "POST") return fail(405);
+    if (Number(req.headers.get("content-length")) > 5100000) return fail(413);
+    try {
+      const form = await req.formData(),
+        token = form.get("token");
+      if (typeof token !== "string" || !/^[a-f0-9-]{36}$/.test(token))
+        return fail(400);
+      const previous = await b.head(k);
+      if (previous && previous.customMetadata.owner !== token) return fail(403);
+      if (form.get("action") === "delete") {
+        if (!previous) return fail(404);
+        await b.delete(k);
+        return Response.json(true, { headers });
+      }
+      const { year, recipient, what, who, thanks } = JSON.parse(
+        form.get("info"),
+      );
+      if (
+        !/^20[0-9]{2}$/.test(year) ||
+        !["Me", "Dad", "Mom", "Sister"].includes(recipient) ||
+        typeof what !== "string" ||
+        what.length > 65 ||
+        typeof who !== "string" ||
+        who.length > 55
+      )
+        return fail(400);
+      const time = previous
+        ? JSON.parse(previous.customMetadata.info).time
+        : Date.now();
+      const info = JSON.stringify({
+        year,
+        recipient,
+        what,
+        who,
+        thanks: !!thanks,
+        time,
+      }).replace(
+        /[\u0080-\uffff]/g,
+        (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
+      );
+      let pic = form.get("pic");
+      if (pic) {
+        if (pic.type !== "image/jpeg" || pic.size > 5000000) return fail(415);
+        const bytes = new Uint8Array(await pic.slice(0, 3).arrayBuffer());
+        if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255)
+          return fail(400);
+      } else if (previous) pic = await (await b.get(k)).arrayBuffer();
+      else return fail(400);
+      const result = await b.put(
+        k,
+        pic instanceof ArrayBuffer ? pic : await pic.arrayBuffer(),
+        {
+          customMetadata: { info, owner: token },
+          onlyIf: previous
+            ? { etagMatches: previous.etag }
+            : { etagDoesNotMatch: "*" },
+        },
+      );
+      return result ? Response.json(true, { headers }) : fail(409);
+    } catch (error) {
+      console.error(error.name, error.message.slice(0, 120));
+      return fail(400);
+    }
   },
 };
